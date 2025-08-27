@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>항해 카운터</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        @keyframes slideUp {
+            0% { transform: translateY(20px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+        
+        @keyframes wave {
+            0% { transform: translateY(0px); }
+            25% { transform: translateY(-2px); }
+            50% { transform: translateY(0px); }
+            75% { transform: translateY(2px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200px 0; }
+            100% { background-position: 200px 0; }
+        }
+        
+        .slide-up {
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .wave-1 { animation: wave 2s ease-in-out infinite; }
+        .wave-2 { animation: wave 2s ease-in-out infinite 0.2s; }
+        .wave-3 { animation: wave 2s ease-in-out infinite 0.4s; }
+        
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            background-size: 200px 100%;
+            animation: shimmer 2s infinite;
+        }
+        
+        .glass-effect {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .counter-widget {
+            width: 360px;
+            height: 140px;
+        }
+        
+        .section-a { width: 100px; }
+        .section-b { width: 160px; }
+        .section-c { width: 100px; }
+        
+        .modern-font { font-family: 'Inter', sans-serif; }
+        .mono-font { font-family: 'JetBrains Mono', monospace; }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .preparing-state {
+            background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%) !important;
+        }
+        
+        @media (prefers-color-scheme: dark) {
+            body { 
+                background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%) !important; 
+            }
+            .glass-effect {
+                background: rgba(15, 23, 42, 0.4);
+                border: 1px solid rgba(148, 163, 184, 0.2);
+            }
+            .gradient-text {
+                background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-cyan-50 via-sky-50 to-teal-100 min-h-screen flex items-center justify-center p-6">
+    <div class="counter-widget glass-effect rounded-3xl shadow-2xl overflow-hidden backdrop-blur-xl">
+        <div class="h-full flex">
+            <!-- A 영역: 날짜 -->
+            <div class="section-a flex flex-col justify-center items-center bg-gradient-to-br from-cyan-400 to-teal-500 text-white relative overflow-hidden">
+                <div class="absolute inset-0 shimmer opacity-30"></div>
+                <div class="text-center modern-font relative z-10">
+                    <div class="text-xs font-medium opacity-80 mb-1 tracking-wider">TODAY</div>
+                    <div id="monthDay" class="text-xl font-bold mb-1">01.01</div>
+                    <div id="weekDay" class="text-xs font-medium opacity-90 tracking-wide">MON</div>
+                </div>
+            </div>
+            
+            <!-- B 영역: 카운터 -->
+            <div class="section-b flex flex-col justify-center items-center bg-gradient-to-br from-cyan-25 to-sky-50 relative">
+                <div id="counterDisplay" class="text-center modern-font">
+                    <div class="text-2xl font-semibold text-teal-800 mb-2">
+                        항해 <span class="text-4xl font-bold gradient-text">0</span>일차
+                    </div>
+                    <div class="text-sm font-medium text-cyan-700 flex items-center justify-center space-x-1">
+                        <span class="wave-1">순</span>
+                        <span class="wave-2">항</span>
+                        <span class="wave-3">중</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- C 영역: 배 버튼 -->
+            <div id="sectionC" class="section-c flex flex-col items-center justify-center bg-gradient-to-br from-sky-100 to-cyan-150 relative">
+                <button 
+                    id="sailButton" 
+                    class="w-16 h-16 bg-gradient-to-br from-cyan-400 to-teal-500 hover:from-cyan-500 hover:to-teal-600 text-white rounded-2xl shadow-lg transition-all duration-300 hover:scale-110 hover:shadow-xl active:scale-95 flex items-center justify-center text-2xl float-animation mb-3 border border-white/20"
+                    onclick="handleSail()"
+                >
+                    ⛵
+                </button>
+                
+                <div id="statusText" class="text-xs font-semibold text-teal-700 mono-font tracking-wide">
+                    CLICK
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sailData = {
+            count: 0,
+            lastSailDate: null,
+            streak: 0
+        };
+
+        function loadData() {
+            const saved = localStorage.getItem('sailCounter');
+            if (saved) {
+                sailData = JSON.parse(saved);
+            }
+            updateDisplay();
+            checkButtonState();
+        }
+
+        function saveData() {
+            localStorage.setItem('sailCounter', JSON.stringify(sailData));
+        }
+
+        function getKoreanDateString() {
+            const now = new Date();
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const koreanTime = new Date(utc + (9 * 60 * 60 * 1000));
+            return koreanTime.toISOString().split('T')[0];
+        }
+
+        function getKoreanTime() {
+            const now = new Date();
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            return new Date(utc + (9 * 60 * 60 * 1000));
+        }
+
+        function updateDisplay() {
+            const counterDisplay = document.getElementById('counterDisplay');
+            const monthDay = document.getElementById('monthDay');
+            const weekDay = document.getElementById('weekDay');
+            
+            counterDisplay.innerHTML = `
+                <div class="text-2xl font-semibold text-teal-800 mb-2">
+                    항해 <span class="text-4xl font-bold gradient-text">${sailData.count}</span>일차
+                </div>
+                <div class="text-sm font-medium text-cyan-700 flex items-center justify-center space-x-1">
+                    <span class="wave-1">순</span>
+                    <span class="wave-2">항</span>
+                    <span class="wave-3">중</span>
+                </div>
+            `;
+            
+            const koreanTime = getKoreanTime();
+            const month = String(koreanTime.getMonth() + 1).padStart(2, '0');
+            const day = String(koreanTime.getDate()).padStart(2, '0');
+            monthDay.textContent = `${month}.${day}`;
+            
+            const weekDays = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+            weekDay.textContent = weekDays[koreanTime.getDay()];
+        }
+
+        function checkButtonState() {
+            const today = getKoreanDateString();
+            const button = document.getElementById('sailButton');
+            const statusText = document.getElementById('statusText');
+            const sectionC = document.getElementById('sectionC');
+            
+            if (sailData.lastSailDate === today) {
+                button.style.opacity = '0.6';
+                button.disabled = true;
+                sectionC.classList.remove('preparing-state');
+                showTimeRemaining();
+            } else if (sailData.lastSailDate && isMoreThanOneDayAgo(sailData.lastSailDate)) {
+                button.style.opacity = '1';
+                button.disabled = false;
+                sectionC.classList.add('preparing-state');
+                statusText.textContent = '출항 준비중';
+            } else {
+                button.style.opacity = '1';
+                button.disabled = false;
+                sectionC.classList.remove('preparing-state');
+                statusText.textContent = 'CLICK';
+            }
+        }
+        
+        function isMoreThanOneDayAgo(dateString) {
+            if (!dateString) return false;
+            const lastDate = new Date(dateString);
+            const today = new Date(getKoreanDateString());
+            const dayDiff = (today - lastDate) / (1000 * 60 * 60 * 24);
+            return dayDiff > 1;
+        }
+
+        function showTimeRemaining() {
+            const statusText = document.getElementById('statusText');
+            
+            function updateTimer() {
+                const koreanTime = getKoreanTime();
+                const tomorrow = new Date(koreanTime);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                tomorrow.setHours(0, 0, 0, 0);
+                
+                const diff = tomorrow - koreanTime;
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                
+                statusText.textContent = `${hours}h ${minutes}m`;
+            }
+            
+            updateTimer();
+            const timer = setInterval(updateTimer, 60000);
+            
+            setTimeout(() => {
+                clearInterval(timer);
+                checkButtonState();
+            }, 24 * 60 * 60 * 1000);
+        }
+
+        function handleSail() {
+            const today = getKoreanDateString();
+            const counterDisplay = document.getElementById('counterDisplay');
+            
+            if (sailData.lastSailDate === today) return;
+
+            if (sailData.lastSailDate) {
+                const lastDate = new Date(sailData.lastSailDate);
+                const todayDate = new Date(today);
+                const dayDiff = (todayDate - lastDate) / (1000 * 60 * 60 * 24);
+                
+                if (dayDiff === 1) {
+                    sailData.count++;
+                } else {
+                    sailData.count = 1;
+                }
+            } else {
+                sailData.count = 1;
+            }
+
+            sailData.lastSailDate = today;
+            sailData.streak = sailData.count;
+
+            counterDisplay.classList.add('slide-up');
+            
+            setTimeout(() => {
+                updateDisplay();
+                counterDisplay.classList.remove('slide-up');
+            }, 300);
+
+            saveData();
+            checkButtonState();
+        }
+
+        window.onload = function() {
+            loadData();
+            setInterval(checkButtonState, 60000);
+        };
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'975c1afef540ea0d',t:'MTc1NjMwMzMzNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
