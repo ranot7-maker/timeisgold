@@ -2,7 +2,10 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="mobile-web-app-capable" content="yes">
     <title>항해 카운터</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -64,13 +67,22 @@
         }
         
         .counter-widget {
-            width: 360px;
-            height: 140px;
+            width: min(90vw, 360px);
+            height: min(25vh, 140px);
+            min-height: 120px;
         }
         
-        .section-a { width: 100px; }
-        .section-b { width: 160px; }
-        .section-c { width: 100px; }
+        .section-a { flex: 0 0 28%; }
+        .section-b { flex: 1; }
+        .section-c { flex: 0 0 28%; }
+        
+        @media (max-width: 480px) {
+            .counter-widget {
+                width: 95vw;
+                height: min(30vh, 160px);
+                min-height: 140px;
+            }
+        }
         
         .modern-font { font-family: 'Inter', sans-serif; }
         .mono-font { font-family: 'JetBrains Mono', monospace; }
@@ -88,7 +100,7 @@
         
         @media (prefers-color-scheme: dark) {
             body { 
-                background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%) !important; 
+                background: transparent !important; 
             }
             .glass-effect {
                 background: rgba(15, 23, 42, 0.4);
@@ -103,7 +115,7 @@
         }
     </style>
 </head>
-<body class="bg-gradient-to-br from-cyan-50 via-sky-50 to-teal-100 min-h-screen flex items-center justify-center p-6">
+<body class="bg-transparent min-h-screen flex items-center justify-center p-4 sm:p-6">
     <div class="counter-widget glass-effect rounded-3xl shadow-2xl overflow-hidden backdrop-blur-xl">
         <div class="h-full flex">
             <!-- A 영역: 날짜 -->
@@ -119,10 +131,10 @@
             <!-- B 영역: 카운터 -->
             <div class="section-b flex flex-col justify-center items-center bg-gradient-to-br from-cyan-25 to-sky-50 relative">
                 <div id="counterDisplay" class="text-center modern-font">
-                    <div class="text-2xl font-semibold text-teal-800 mb-2">
-                        항해 <span class="text-4xl font-bold gradient-text">0</span>일차
+                    <div class="text-xl sm:text-2xl font-semibold text-teal-800 mb-2">
+                        항해 <span class="text-3xl sm:text-4xl font-bold gradient-text">0</span>일차
                     </div>
-                    <div class="text-sm font-medium text-cyan-700 flex items-center justify-center space-x-1">
+                    <div class="text-xs sm:text-sm font-medium text-cyan-700 flex items-center justify-center space-x-1">
                         <span class="wave-1">순</span>
                         <span class="wave-2">항</span>
                         <span class="wave-3">중</span>
@@ -134,7 +146,7 @@
             <div id="sectionC" class="section-c flex flex-col items-center justify-center bg-gradient-to-br from-sky-100 to-cyan-150 relative">
                 <button 
                     id="sailButton" 
-                    class="w-16 h-16 bg-gradient-to-br from-cyan-400 to-teal-500 hover:from-cyan-500 hover:to-teal-600 text-white rounded-2xl shadow-lg transition-all duration-300 hover:scale-110 hover:shadow-xl active:scale-95 flex items-center justify-center text-2xl float-animation mb-3 border border-white/20"
+                    class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-cyan-400 to-teal-500 hover:from-cyan-500 hover:to-teal-600 text-white rounded-2xl shadow-lg transition-all duration-300 hover:scale-110 hover:shadow-xl active:scale-95 flex items-center justify-center text-xl sm:text-2xl float-animation mb-3 border border-white/20"
                     onclick="handleSail()"
                 >
                     ⛵
@@ -186,10 +198,10 @@
             const weekDay = document.getElementById('weekDay');
             
             counterDisplay.innerHTML = `
-                <div class="text-2xl font-semibold text-teal-800 mb-2">
-                    항해 <span class="text-4xl font-bold gradient-text">${sailData.count}</span>일차
+                <div class="text-xl sm:text-2xl font-semibold text-teal-800 mb-2">
+                    항해 <span class="text-3xl sm:text-4xl font-bold gradient-text">${sailData.count}</span>일차
                 </div>
-                <div class="text-sm font-medium text-cyan-700 flex items-center justify-center space-x-1">
+                <div class="text-xs sm:text-sm font-medium text-cyan-700 flex items-center justify-center space-x-1">
                     <span class="wave-1">순</span>
                     <span class="wave-2">항</span>
                     <span class="wave-3">중</span>
@@ -301,5 +313,5 @@
             setInterval(checkButtonState, 60000);
         };
     </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'975c1afef540ea0d',t:'MTc1NjMwMzMzNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'975c2cc424c8de66',t:'MTc1NjMwNDA2Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
