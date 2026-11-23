@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>캐릭터 이동 연출 15종 비교 스튜디오</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0; font-family: 'Malgun Gothic', sans-serif;
+      background: #14141f; color: #f0f0f5; display: flex; height: 100vh; overflow: hidden;
+    }
+
+    /* 왼쪽 컨트롤 패널 */
+    #sidebar {
+      width: 310px; background: #1e1e2d; border-right: 1px solid #32324a;
+      display: flex; flex-direction: column; padding: 14px; gap: 12px; overflow-y: auto;
+    }
+    h2 { margin: 0; font-size: 14px; color: #4DD0E1; letter-spacing: -0.3px; }
+    .panel-box {
+      background: #27273a; padding: 10px; border-radius: 8px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    label { font-size: 11px; color: #a5a5c0; display: block; margin-bottom: 3px; }
+    input[type="file"], input[type="color"] {
+      width: 100%; background: #1a1a26; border: 1px solid #40405c; color: #fff;
+      padding: 4px 6px; border-radius: 5px; font-size: 11px; cursor: pointer;
+    }
+    input[type="color"] { height: 28px; padding: 2px; }
+    .color-row { display: flex; gap: 6px; align-items: center; }
+    .preset-dot {
+      width: 20px; height: 20px; border-radius: 50%; border: 1px solid #fff; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* 15개 버튼 리스트 */
+    #mode-list {
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .mode-btn {
+      text-align: left; padding: 7px 10px; border-radius: 6px;
+      border: 1px solid #3a3a54; background: #232334; color: #d8d8ea;
+      font-size: 12px; cursor: pointer; transition: 0.12s;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .mode-btn:hover { background: #32324a; }
+    .mode-btn.active {
+      background: #00BFA5; color: #101818; font-weight: bold; border-color: #00BFA5;
+    }
+    .tag {
+      font-size: 10px; padding: 1px 5px; border-radius: 4px;
+      background: rgba(0,0,0,0.25); color: inherit;
+    }
+
+    /* 오른쪽 무대 */
+    #stage-wrap {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      overflow: auto; padding: 20px; background: #101018;
+    }
+    #stage {
+      position: relative; width: 820px; height: 820px; background: #222232;
+      border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,0.65);
+      cursor: crosshair; overflow: hidden;
+      background-image: radial-gradient(#383852 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    #bg-img {
+      width: 100%; height: 100%; object-fit: contain; pointer-events: none; display: none;
+    }
+    #hint {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.65); padding: 5px 14px; border-radius: 20px;
+      font-size: 12px; color: #cbd5e1; pointer-events: none; z-index: 60;
+    }
+
+    /* 캐릭터 본체 */
+    #char-box {
+      position: absolute; left: 410px; top: 460px;
+      transform: translate(-50%, -100%);
+      transform-origin: bottom center;
+      pointer-events: none; z-index: 30;
+    }
+    #char-img {
+      max-width: 130px; max-height: 170px; display: block;
+      filter: drop-shadow(0 5px 5px rgba(0,0,0,0.35));
+    }
+    #placeholder-char {
+      width: 46px; height: 68px; background: #F06292; border-radius: 22px 22px 8px 8px;
+      border: 2px solid #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: bold; color: #fff;
+    }
+
+    /* 공용 이펙트 요소 */
+    #fx-svg {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 25;
+    }
+    .fx-el { position: absolute; pointer-events: none; }
+    .click-ring {
+      position: absolute; width: 20px; height: 20px; border-radius: 50%;
+      border: 1.5px solid #fff; transform: translate(-50%, -50%);
+      pointer-events: none; z-index: 15; animation: ringOut 0.4s ease-out forwards;
+    }
+    @keyframes ringOut {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(1.7); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="sidebar">
+  <h2>1. 에셋 & 상징색 설정</h2>
+  <div class="panel-box">
+    <div>
+      <label>빈 방 배경 이미지 (선택)</label>
+      <input type="file" id="bg-file" accept="image/*" />
+    </div>
+    <div>
+      <label>캐릭터 정지 PNG (필수)</label>
+      <input type="file" id="char-file" accept="image/*" />
+    </div>
+    <div>
+      <label>연출 포인트 컬러 (오스루멘 프리셋)</label>
+      <div class="color-row">
+        <input type="color" id="fx-color" value="#F06292" />
+        <div class="preset-dot" style="background:#1A237E" title="지크" data-c="#1A237E"></div>
+        <div class="preset-dot" style="background:#6D4C41" title="크론" data-c="#6D4C41"></div>
+        <div class="preset-dot" style="background:#757575" title="루크" data-c="#757575"></div>
+        <div class="preset-dot" style="background:#00BFA5" title="녹스" data-c="#00BFA5"></div>
+        <div class="preset-dot" style="background:#F06292" title="네비아" data-c="#F06292"></div>
+        <div class="preset-dot" style="background:#4E2780" title="먼데이" data-c="#4E2780"></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>2. 이동 연출 15종 선택</h2>
+  <div id="mode-list">
+    <button class="mode-btn active" data-mode="fineDust">01. 고운 마법 가루 <span class="tag">추천</span></button>
+    <button class="mode-btn" data-mode="magicCircle">02. 바닥 마법진 소환 <span class="tag">판타지</span></button>
+    <button class="mode-btn" data-mode="dataScan">03. 홀로그램 스캔 <span class="tag">시스템</span></button>
+    <button class="mode-btn" data-mode="ghostSlide">04. 잔상 슬라이드 <span class="tag">차분·직관</span></button>
+    <button class="mode-btn" data-mode="rippleFade">05. 발밑 물결 파동 <span class="tag">차분</span></button>
+    <button class="mode-btn" data-mode="tetherLine">06. 궤적 연결선 페이드 <span class="tag">업무용</span></button>
+    <button class="mode-btn" data-mode="lightBeam">07. 수직 빛기둥 전송 <span class="tag">텔레포트</span></button>
+    <button class="mode-btn" data-mode="orb">08. 응축 빛구슬 이동 <span class="tag">동선</span></button>
+    <button class="mode-btn" data-mode="glitch">09. 디지털 글리치 <span class="tag">시스템</span></button>
+    <button class="mode-btn" data-mode="calmFade">10. 정숙 페이드 스왑 <span class="tag">미니멀</span></button>
+    <button class="mode-btn" data-mode="mistPuff">11. 은은한 안개 소멸 <span class="tag">몽환</span></button>
+    <button class="mode-btn" data-mode="jump">12. 피규어 포물선 점프 <span class="tag">미니어처</span></button>
+    <button class="mode-btn" data-mode="cardFlip">13. 3D 카드 회전 전환 <span class="tag">보드게임</span></button>
+    <button class="mode-btn" data-mode="shadowDive">14. 바닥 그림자 잠수 <span class="tag">은신</span></button>
+    <button class="mode-btn" data-mode="lightStreak">15. 빛의 섬광 워프 <span class="tag">고속</span></button>
+  </div>
+</div>
+
+<div id="stage-wrap">
+  <div id="stage">
+    <div id="hint">맵의 원하는 지점을 클릭해 이동 연출을 확인하세요</div>
+    <img id="bg-img" alt="배경" />
+    <svg id="fx-svg"></svg>
+    <div id="char-box">
+      <div id="placeholder-char">캐릭터</div>
+      <img id="char-img" style="display:none;" alt="캐릭터" />
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentMode = 'fineDust';
+  let pos = { x: 410, y: 460 };
+  let isAnimating = false;
+
+  const stage = document.getElementById('stage');
+  const charBox = document.getElementById('char-box');
+  const charImg = document.getElementById('char-img');
+  const placeholder = document.getElementById('placeholder-char');
+  const bgImg = document.getElementById('bg-img');
+  const fxColor = document.getElementById('fx-color');
+  const fxSvg = document.getElementById('fx-svg');
+
+  // 파일 업로드 & 컬러 프리셋
+  document.getElementById('bg-file').onchange = (e) => {
+    if (e.target.files[0]) { bgImg.src = URL.createObjectURL(e.target.files[0]); bgImg.style.display = 'block'; }
+  };
+  document.getElementById('char-file').onchange = (e) => {
+    if (e.target.files[0]) {
+      charImg.src = URL.createObjectURL(e.target.files[0]);
+      charImg.style.display = 'block'; placeholder.style.display = 'none';
+    }
+  };
+  document.querySelectorAll('.preset-dot').forEach(dot => {
+    dot.onclick = () => { fxColor.value = dot.dataset.c; placeholder.style.background = dot.dataset.c; };
+  });
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.onclick = () => {
+      currentMode = btn.dataset.mode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    };
+  });
+
+  function spawnClickRing(x, y) {
+    const r = document.createElement('div');
+    r.className = 'click-ring'; r.style.left = x + 'px'; r.style.top = y + 'px';
+    r.style.borderColor = fxColor.value; stage.appendChild(r);
+    setTimeout(() => r.remove(), 400);
+  }
+
+  function moveCharPos(x, y) {
+    charBox.style.left = x + 'px';
+    charBox.style.top = y + 'px';
+  }
+
+  // 클릭 트리거
+  stage.addEventListener('click', async (e) => {
+    if (isAnimating) return;
+    const rect = stage.getBoundingClientRect();
+    const tx = Math.round(e.clientX - rect.left);
+    const ty = Math.round(e.clientY - rect.top);
+    const facing = tx < pos.x ? -1 : 1;
+
+    spawnClickRing(tx, ty);
+    isAnimating = true;
+    await effects[currentMode](pos.x, pos.y, tx, ty, facing);
+    pos = { x: tx, y: ty };
+    isAnimating = false;
+  });
+
+  // 15가지 연출 엔진
+  const effects = {
+    // 01. 고운 마법 가루 (미세 입자가 위로 은은하게 피어오르며 소멸/생성)
+    async fineDust(sx, sy, tx, ty, facing) {
+      const spawnDust = (x, y) => {
+        const c = fxColor.value;
+        for (let i = 0; i < 24; i++) {
+          const p = document.createElement('div');
+          p.className = 'fx-el';
+          const size = 2 + Math.random() * 2.5;
+          const ox = (Math.random() - 0.5) * 44;
+          const oy = -Math.random() * 85;
+          p.style.cssText = `width:${size}px;height:${size}px;border-radius:50%;left:${x+ox}px;top:${y+oy}px;background:${i%3===0?'#fff':c};box-shadow:0 0 6px ${c};z-index:35;`;
+          stage.appendChild(p);
+          const driftX = (Math.random() - 0.5) * 18;
+          const driftY = -15 - Math.random() * 25;
+          p.animate([
+            { opacity: 0, transform: 'scale(0.3)' },
+            { opacity: 0.9, transform: 'scale(1)', offset: 0.3 },
+            { opacity: 0, transform: `translate(${driftX}px, ${driftY}px) scale(0.2)` }
+          ], { duration: 520 + Math.random() * 200, easing: 'ease-out' }).onfinish = () => p.remove();
+        }
+      };
+      spawnDust(sx, sy);
+      await charBox.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished;
+      moveCharPos(tx, ty);
+      spawnDust(tx, ty);
+      await charBox.animate([
+        { opacity: 0, transform: `translate(-50%, -100%) scaleX(${facing})` },
+        { opacity: 1, transform: `translate(-50%, -100%) scaleX(${facing})` }
+      ], { duration: 300, fill: 'forwards' }).finished;
+    },
+
+    // 02. 바닥 마법진 소환 (아이소메트릭 비율로 납작하게 회전하는 마법진)
+    async magicCircle(sx, sy, tx, ty, facing) {
+      const showCircle = (x, y) => {
+        const c = fxColor.value;
+        const wrap = document.createElement('div');
+        wrap.className = 'fx-el';
+        wrap.style.cssText = `left:${x}px;top:${y}px;width:90px;height:90px;transform:translate(-50%,-50%) scaleY(0.55);z-index:20;`;
+        wrap.innerHTML = `<svg viewBox="0 0 100 100" width="90" height="90">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="8 4"/>
+          <circle cx="50" cy="50" r="34" fill="none" stroke="#fff" stroke-width="1" opacity="0.8"/>
+          <polygon points="50,8 88,72 12,72" fill="none" stroke="${c}" stroke-width="1.5"/>
+          <polygon points="50,92 88,28 12,28" fill="none" stroke="${c}" stroke-width="1.5"/>
+        </svg>`;
+        stage.appendChild(wrap);
+        const svgEl = wrap.querySelector('svg');
+        svgEl.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(180deg)' }], { duration: 600 });
+        wrap.animate([
+          { opacity: 0, transform: 'translate(-50%,-50%) scaleY(0.55) scale(0.4)' },
+          { opacity: 1, transform: 'translate(-50%,-50%) scaleY(0.55) scale(1)', offset: 0.3 },
+          { opacity: 1, transform: 'translate(-50%,-50%) scaleY(0.55) scale(1)', offset: 0.75 },
+          { opacity: 0, transform: 'translate(-50%,-50%) scaleY(0.55) scale(0.8)' }
+        ], { duration: 600 }).onfinish = () => wrap.remove();
+      };
+      showCircle(sx, sy);
+      await charBox.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).finished;
+      moveCharPos(tx, ty);
+      showCircle(tx, ty);
+      await charBox.animate([
+        { opacity: 0, transform: `translate(-50%, -100%) scaleX(${facing})` },
+        { opacity: 1, transform: `translate(-50%, -100%) scaleX(${facing})` }
+      ], { duration: 280, fill: 'forwards' }).finished;
+    },
+
+    // 03. 홀로그램 스캔 (얇은 수평 광선 바가 위아래로 훑으며 전송)
+    async dataScan(sx, sy, tx, ty, facing) {
+      const scanBeam = (x, y) => {
+        const c = fxColor.value;
+        const bar = document.createElement('div');
+        bar.className = 'fx-el';
+        bar.style.cssText = `left:${x}px;top:${y}px;width:64px;height:3px;background:#fff;box-shadow:0 0 10px ${c}, 0 0 18px ${c};transform:translate(-50%,0);z-index:40;`;
+        stage.appendChild(bar);
+        bar.animate([
+          { top: (y - 95) + 'px', opacity: 0 },
+          { top: (y - 95) + 'px', opacity: 1, offset: 0.15 },
+          { top: y + 'px', opacity: 1, offset: 0.85 },
+          { top: y + 'px', opacity: 0 }
+        ], { duration: 320 }).onfinish = () => bar.remove();
+      };
+      scanBeam(sx, sy);
+      await charBox.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished;
+      moveCharPos(tx, ty);
+      scanBeam(tx, ty);
+      await charBox.animate([
+        { opacity: 0, transform: `translate(-50%, -100%) scaleX(${facing})` },
+        { opacity: 1, transform: `translate(-50%, -100%) scaleX(${facing})` }
+      ], { duration: 280, fill: 'forwards' }).finished;
+    },
+
+    // 04. 잔상 슬라이드 (실루엣 잔상을 남기며 짧은 시간에 부드럽게 슬라이드)
+    async ghostSlide(sx, sy, tx, ty, facing) {
+      const steps = 4;
+      for (let i = 1; i < steps; i++) {
+        const r = i / steps;
+        const gx = sx + (tx - sx) * r;
+        const gy = sy + (ty - sy) * r;
+        const ghost = charBox.cloneNode(true);
+        ghost.id = '';
+        ghost.style.left = gx + 'px'; ghost.style.top = gy + 'px';
+        ghost.style.transform = `translate(-50%, -100%) scaleX(${facing})`;
+        ghost.style.opacity = '0.35';
+        stage.appendChild(ghost);
+        setTimeout(() => {
+          ghost.animate([{ opacity: 0.35 }, { opacity: 0 }], { duration: 240 }).onfinish = () => ghost.remove();
+        }, i * 35);
+      }
+      await charBox.animate([
+        { left: sx + 'px', top: sy + 'px', transform: `translate(-50%, -100%) scaleX(${facing})` },
+        { left: tx + 'px', top: ty + 'px', transform: `translate(-50%, -100%) scaleX(${facing})` }
+      ], { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }).finished;
+      moveCharPos(tx, ty);
+    },
+
+    // 05. 발밑 물결 파동 + 살짝 떠올랐다 착지
+    async rippleFade(sx, sy, tx, ty, facing) {
+      const ripple = (x, y) => {
+        const w = document.createElement('div');
+        w.className = 'fx-el';
+        w.style.cssText = `left:${x}px;top:${y}px;width:60px;height:34px;border-radius:50%;border:2px solid ${fxColor.value};transform:translate(-50%,-50%) scale(0.2);z-index:20;`;
+        stage.appendChild(w);
+        w.animate([
+          { transform: 'translate(-50%,-50%) scale(0.2)', opacity: 0.9 },
+          { transform: 'translate(-50%,-50%) scale(1.4)', opacity: 0 }
+        ], { duration: 480, easing: 'ease-out' }).onfinish = () => w.remove();
+      };
+      await charBox.animate([
+        { opacity: 1, top: sy + 'px' },
+        { opacity: 0, top: (sy - 10) + 'px' }
+      ], { duration: 240, fill: 'forwards' }).finished;
+      moveCharPos(tx, ty);
+      ripple(tx, ty);
+      await charBox.animate([
+        { opacity: 0, top: (ty - 10) + 'px', transform: `translate(-50%, -100%) scaleX(${facing})` },
+        { opacity: 1, top: ty + 'px', transform: `translate(-50%, -100%) scaleX(${facing})` }
+      ], { duration: 260, fill: 'forwards' }).finished;
+    },
+
+    // 06. 궤적 연결선 + 페이드 (출발지와 목적지를 얇은 점선으로 연결)
+    async tetherLine(sx, sy, tx, ty, facing) {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', sx); line.setAttribute('y1', sy - 20);
+      line.setAttribute('x2', tx); line.setAttribute('y2', ty - 20);
+      line.setAttribute('stroke', fxColor.value);
+      line.setAttribute('stroke-width', '1.5');
+      line.setAttribute('stroke-dasharray', '4 4');
+      fxSvg.appendChild(line);
+      line.animate([{ opacity: 0 }, { opacity: 0.85, offset: 0.3 }, { opacity: 0 }], { duration: 550 }).onfinish = () => line.remove();
+
+      await charBox.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' }).finished;
+      moveCharPos(tx, ty);
+      await charBox.animate([
+        { opacity: 0, transform: `translate(-50%, -100%) scaleX(${facing})` },
+        { opacity: 1, transform: `translate(-50%, -100%) scaleX(${facing})` }
+      ], { duration: 260, fill: 'forwards' }).finished;
+    },
+
+    // 07. 수직 빛기둥 전송
+    async lightBeam(sx, sy, tx, ty, facing) {
+      const beam = (x, y) => {
+        const c = fxColor.value;
+        const b = document.createElement('div');
+        b.className = 'fx-el';
+        b.style.cssText = `left:${x}px;top:${y}px;width:48px;height:130px;transform:translate(-50%,-100%);background:linear-gradient(to top, ${c}88, transparent);border-bottom:2px solid #fff;z-index:35;`;
+        stage.appendChild(b);
+        b.animate([
+          { opacity: 0, transform: 'translate(-50%,-100%) scaleX(0.2)' },
+          { opacity: 1, transform: 'translate(-50%,-100%) scaleX(1)', offset: 0.3 },
+          { opacity: 0, transform: 'translate(-50%,-100%) scaleX(0.1)' }
+        ], { duration: 360 }).onfinish = () => b.remove();
+      };
+      beam(sx, sy);
+      await charBox.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }).finished;
+      moveCharPos(tx, ty);
+      beam(tx, ty);
+      await charBox.animate([
+        { opacity: 0, transform: `translate(-50%, -100%) scaleX(${facing})` },
+        { opacity: 1, transform: `translate(-50%, -100%) scaleX(${facing})` }
+      ], { duration: 220, fill: 'forwards' }).finished;
+    },
+
+    // 08. 응축 빛구슬 이동
+    async orb(sx, sy, tx, ty, facing) {
+      const c = fxColor.value;
+      await charBox.animate([
+        { opacity: 1, transform: 'translate(-50%, -100%) scale(1)' },
+        { opacity: 0, transform: 'translate(-50%, -100%) scale(0.2)' }
+      ], { duration: 160, fill: 'forwards' }).finished;
+
+      const o = document.createElement('div');
+      o.className = 'fx-el';
+      o.style.cssText = `width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 0 14px ${c}, 0 0 26px ${c};transform:translate(-50%,-50%);z-index:35;`;
+      stage.appendChild(o);
+      const dist = Math.hypot(tx - sx, ty - sy);
+      await o.animate([
+        { left: sx + 'px', top: (sy - 30) + 'px' },
+        { left: tx + 'px', top: (ty - 30) + 'px' }
+      ], { duration: Math.min(650, Math.max(250, dist * 1.1)), easing: 'ease-in-out' }).finished;
+      o.remove();
+
+      moveCharPos(tx, ty);
+      await charBox.animate([
+        { opacity: 0, transform: `translate(-50%, -100%) scale(0.3) scaleX(${facing})` },
+        { opacity: 1, transform: `translate(-50%, -100%) scale(1) scaleX(${facing})` }
+      ], { duration: 180, fill: 'forwards' }).finished;
+    },
+
+    // 09. 디지털 글리치
+    async glitch(sx, sy, tx, ty, facing) {
+      await charBox.animate([
+        { opacity: 1, transform: 'translate(-50%, -100%)' },
+        { opacity: 0.7, transform: 'translate(calc(-50% - 8px), -100%) skewX(15deg)', offset: 0.25 },
+        { opacity: 0.4, transform: 'translate(calc(-50% + 8px), -100%) skewX(-15deg)', offset: 0.55 },
+        { opacity: 0, transform: 'translate(-50%, -100%)' }
+      ], { duration: 180, fill: 'forwards' }).finished;
+      moveCharPos(tx, ty);
+      await charBox.animate([
+        { opacity: 0, transform: `translate(-50%, -100%) scaleX(${facing})` },
+        { opacity: 0.6, transform: `translate(calc(-50% + 6px), -100%) scaleX(${facing}) skewX(-10deg)`, offset: 0.4 },
+        { opacity: 1, transform: `translate(-50%, -100%) scaleX(${facing})` }
+      ], { duration: 180, fill: 'forwards' }).finished;
+    },
+
+    // 10. 정숙 페이드 스왑
+    async calmFade(sx, sy, tx, ty, facing) {
+      await charBox.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, fill: 'forwards' }).finished;
+      await new Promise(r => setTimeout(r, 100));
+      moveCharPos(tx, ty);
+      await charBox.animate([
+        { opacity: 0, transform: `translate(-50%, -100%) scaleX(${facing})` },
+        { opacity: 1, transform: `translate(-50%, -100%) scaleX(${facing})` }
+      ], { duration: 300, fill: 'forwards' }).finished;
+    },
+
+    // 11. 은은한 안개 소멸
+    async mistPuff(sx, sy, tx, ty, facing) {
+      const puff = (x, y) => {
+        for (let i = 0; i < 6; i++) {
+          const m = document.createElement('div');
+          m.className = 'fx-el';
+          const ox = (Math.random() - 0.5) * 36;
+          const oy = -15 - Math.random() * 45;
+          m.style.cssText = `width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.55);filter:blur(6px);left:${x+ox}px;top:${y+oy}px;transform:translate(-50%,-50%);z-index:35;`;
+          stage.appendChild(m);
+          m.animate([
+            { opacity: 0, transform: 'translate(-50%,-50%) scale(0.5)' },
+            { opacity: 0.7, transform: 'translate(-50%,-50%) scale(1.2)', offset: 0.4 },
+            { opacity: 0, transform: 'translate(-50%,-70%) scale(1.6)' }
+          ], { duration: 480 }).onfinish = () => m.remove();
+        }
+      };
+      puff(sx, sy);
+      await charBox.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' }).finished;
+      moveCharPos(tx, ty);
+      puff(tx, ty);
+      await charBox.animate([
+        { opacity: 0, transform: `translate(-50%, -100%) scaleX(${facing})` },
+        { opacity: 1, transform: `translate(-50%, -100%) scaleX(${facing})` }
+      ], { duration: 260, fill: 'forwards' }).finished;
+    },
+
+    // 12. 피규어 포물선 점프
+    jump(sx, sy, tx, ty, facing) {
+      return new Promise((resolve) => {
+        const dist = Math.hypot(tx - sx, ty - sy);
+        const duration = Math.min(600, Math.max(300, dist));
+        const arc = Math.min(100, Math.max(40, dist * 0.22));
+        const t0 = performance.now();
+        function step(now) {
+          const t = Math.min(1, (now - t0) / duration);
+          charBox.style.left = (sx + (tx - sx) * t) + 'px';
+          charBox.style.top = (sy + (ty - sy) * t - Math.sin(t * Math.PI) * arc) + 'px';
+          charBox.style.transform = `translate(-50%, -100%) scaleX(${facing})`;
+          if (t < 1) requestAnimationFrame(step);
+          else {
+            charBox.animate([
+              { transform: `translate(-50%, -100%) scaleX(${facing}) scale(1.12, 0.88)` },
+              { transform: `translate(-50%, -100%) scaleX(${facing}) scale(1, 1)` }
+            ], { duration: 150, fill: 'forwards' }).onfinish = resolve;
+          }
+        }
+        requestAnimationFrame(step);
+      });
+    },
+
+    // 13. 3D 카드 회전 전환
+    async cardFlip(sx, sy, tx, ty, facing) {
+      await charBox.animate([
+        { opacity: 1, transform: 'translate(-50%, -100%) scaleX(1)' },
+        { opacity: 0, transform: 'translate(-50%, -100%) scaleX(0)' }
+      ], { duration: 180, fill: 'forwards' }).finished;
+      moveCharPos(tx, ty);
+      await charBox.animate([
+        { opacity: 0, transform: `translate(-50%, -100%) scaleX(0)` },
+        { opacity: 1, transform: `translate(-50%, -100%) scaleX(${facing})` }
+      ], { duration: 200, fill: 'forwards' }).finished;
+    },
+
+    // 14. 바닥 그림자 잠수
+    async shadowDive(sx, sy, tx, ty, facing) {
+      await charBox.animate([
+        { opacity: 1, transform: 'translate(-50%, -100%) scaleY(1)' },
+        { opacity: 0, transform: 'translate(-50%, -100%) scaleY(0.05)' }
+      ], { duration: 220, fill: 'forwards' }).finished;
+      moveCharPos(tx, ty);
+      await charBox.animate([
+        { opacity: 0, transform: `translate(-50%, -100%) scaleX(${facing}) scaleY(0.05)` },
+        { opacity: 1, transform: `translate(-50%, -100%) scaleX(${facing}) scaleY(1)` }
+      ], { duration: 240, fill: 'forwards' }).finished;
+    },
+
+    // 15. 빛의 섬광 워프
+    async lightStreak(sx, sy, tx, ty, facing) {
+      const c = fxColor.value;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', sx); line.setAttribute('y1', sy - 35);
+      line.setAttribute('x2', tx); line.setAttribute('y2', ty - 35);
+      line.setAttribute('stroke', c); line.setAttribute('stroke-width', '3');
+      line.setAttribute('stroke-linecap', 'round');
+      fxSvg.appendChild(line);
+      line.animate([{ opacity: 1, strokeWidth: 4 }, { opacity: 0, strokeWidth: 0 }], { duration: 280 }).onfinish = () => line.remove();
+
+      await charBox.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 90, fill: 'forwards' }).finished;
+      moveCharPos(tx, ty);
+      await charBox.animate([
+        { opacity: 0, transform: `translate(-50%, -100%) scaleX(${facing})` },
+        { opacity: 1, transform: `translate(-50%, -100%) scaleX(${facing})` }
+      ], { duration: 140, fill: 'forwards' }).finished;
+    }
+  };
+</script>
+</body>
+</html>
