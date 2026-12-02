@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12월 15일 메가박스 대관 영화 후보 안내 | 센터장님 보고용</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      background-color: #F3F4F6;
+      color: #111827;
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(17, 24, 39, 0.12);
+    }
+    .poster-fallback {
+      display: none;
+    }
+    @media print {
+      body {
+        background-color: #FFFFFF;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .card-hover {
+        break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #D1D5DB !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#503396] text-white">
+            메가박스 대관 후보
+          </span>
+          <span class="text-xs text-gray-500 font-medium">2026년 12월 2일 기준 정리</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-gray-900 tracking-tight">
+          12월 15일(화) 메가박스 단체 대관 상영작 후보 3선
+        </h1>
+      </div>
+      <div class="flex items-center gap-2 no-print">
+        <button id="copySummaryBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold bg-[#503396] text-white hover:bg-[#3f267a] transition">
+          선택 결과 복사
+        </button>
+        <button id="printBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition">
+          인쇄 / PDF 저장
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <section class="bg-white rounded-xl border border-gray-200 px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2 text-gray-700">
+        <span class="font-bold text-[#503396]">12월 15일(화) 대관 기준</span>
+        <span class="text-gray-300">|</span>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
+          전체관람가 1편 (헥스 : 마녀왕국)
+        </span>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+          15세 이상 2편 (폭설·뉘른베르크)
+        </span>
+      </div>
+      <span class="text-gray-500">
+        실시간 예매율·찜 수는 <a href="https://www.megabox.co.kr/movie/comingsoon" target="_blank" rel="noopener noreferrer" class="underline text-[#503396] font-medium">메가박스 홈페이지</a>에서 함께 확인 가능
+      </span>
+    </section>
+
+    <section class="space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+        <h2 class="text-base sm:text-lg font-bold text-gray-900">후보작 3편 한눈에 보기 <span class="text-xs font-medium text-gray-500 ml-1">(1위 → 3위 순, 카드 클릭 시 상세 이동)</span></h2>
+      </div>
+      <div id="summaryCardGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      </div>
+    </section>
+
+    <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
+      <div class="flex flex-wrap items-center gap-2" id="filterButtons">
+        <button type="button" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-semibold bg-[#503396] text-white transition">
+          전체 (3)
+        </button>
+        <button type="button" data-filter="all-ages" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-semibold bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 transition">
+          전체관람가 (1)
+        </button>
+        <button type="button" data-filter="age-15" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-semibold bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 transition">
+          15세 이상 관람가 (2)
+        </button>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="sortSelect" class="text-xs font-semibold text-gray-600 whitespace-nowrap">정렬:</label>
+        <select id="sortSelect" class="bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#503396]">
+          <option value="default">개봉 상태·흥행 순 (기본)</option>
+          <option value="runtime">러닝타임 짧은 순</option>
+          <option value="rating">관람등급 낮은 순 (전체관람가 우선)</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="movieCardsContainer" class="space-y-5">
+    </section>
+
+    <footer class="bg-white rounded-2xl border border-gray-200 p-5 text-xs text-gray-500 space-y-1.5">
+      <div class="font-bold text-gray-700">참고 자료 및 확인 링크</div>
+      <p>
+        메가박스 상영작/예정작 페이지:
+        <a href="https://www.megabox.co.kr/movie" target="_blank" rel="noopener noreferrer" class="text-[#503396] underline">메가박스 박스오피스</a> ·
+        <a href="https://www.megabox.co.kr/movie/comingsoon" target="_blank" rel="noopener noreferrer" class="text-[#503396] underline">메가박스 상영예정작</a>
+      </p>
+      <p>
+        영화 상세·평점·개봉 정보 출처: 씨네21(폭설·뉘른베르크), 톱스타뉴스·TV리포트·bnt뉴스(네이버/CGV/롯데시네마 평점 및 박스오피스), 하얀뿔미디어·무코.
+      </p>
+    </footer>
+  </main>
+
+  <div id="toast" class="fixed bottom-5 right-5 bg-gray-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    메시지가 클립보드에 복사되었습니다.
+  </div>
+
+  <script>
+    const movies = [
+      {
+        id: 'heavy-snow',
+        rank: 1,
+        title: '폭설',
+        engTitle: 'White Blast',
+        status: 'released',
+        statusLabel: '현재 상영 중 (박스오피스 1위)',
+        statusBadgeClass: 'bg-[#503396] text-white',
+        releaseDate: '2026.11.18 개봉',
+        ageRating: '15세 이상 관람가',
+        ageClass: 'bg-amber-100 text-amber-800 border-amber-200',
+        ageOrder: 2,
+        runtime: 89,
+        runtimeText: '89분',
+        genre: '미스터리 · 드라마 · 블랙코미디',
+        director: '홍의정, 박선우',
+        cast: '김윤석, 구교환, 박수영, 노윤서',
+        posterUrl: 'https://i.namu.wiki/i/Aqqn4nej6tMe_zLy20tILbBr7KMzvYBb85Bv8qr97CYu-2JywKanrlb8gFArU3XQuSFt07k0AEc6NKNolgEsew.webp',
+        posterGradient: 'from-slate-700 to-slate-900',
+        megaboxInfo: '메가박스 실관람 평점 8.2점 / 누적 관객 약 83.9만 명 (12일 연속 박스오피스 1위, 실시간 예매율·찜 수는 메가박스 직접 확인 필요)',
+        naverRating: '네이버 관람객 평점 9.2점 (10점 만점)',
+        reviews: [
+          '김윤석·구교환의 팽팽한 2인극 앙상블과 눈 내리는 기차역의 미장센이 돋보인다는 호평',
+          '전작 <소리도 없이> 홍의정 감독 특유의 블랙코미디와 심리 묘사가 89분 동안 밀도 있게 전개됨',
+          '일부 관객은 후반부 반전과 결말의 급전개에 대해 호불호가 갈린다는 의견도 있음'
+        ],
+        synopsis: '폭설로 인해 세상과 단절된 시골 간이역 ‘설오역’. 정년퇴직을 앞둔 역장 갑수(김윤석)와 새로 부임한 후임 역무원 현택(구교환) 앞에 의문의 시신이 발견되면서, 두 남자의 기묘한 동거와 치열한 심리전이 펼쳐지는 미스터리 드라마.',
+        audienceFit: '성인 임직원 · 15세 이상 이용자 (89분의 짧은 러닝타임과 높은 대중적 화제성으로 무난한 선택)',
+        megaboxSearchUrl: 'https://www.megabox.co.kr/movie',
+        naverSearchUrl: 'https://search.naver.com/search.naver?query=영화+폭설+2026'
+      },
+      {
+        id: 'hexed',
+        rank: 3,
+        title: '헥스 : 마녀왕국',
+        engTitle: 'Hexed',
+        status: 'released',
+        statusLabel: '현재 상영 중 (외화 1위)',
+        statusBadgeClass: 'bg-teal-700 text-white',
+        releaseDate: '2026.11.25 개봉',
+        ageRating: '전체관람가',
+        ageClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        ageOrder: 1,
+        runtime: 109,
+        runtimeText: '109분',
+        genre: '판타지 · 모험 · 가족 애니메이션',
+        director: '폰 비라선손, 제이슨 핸드',
+        cast: '월트 디즈니 애니메이션 스튜디오',
+        posterUrl: 'https://cdn.cgv.co.kr/cgvpomsfilm/Movie/Thumbnail/Poster/030001/30001452/30001452_320.jpg',
+        posterGradient: 'from-purple-700 to-indigo-900',
+        megaboxInfo: '개봉 첫 주말 동시기 외화 박스오피스 1위 / 롯데시네마 9.3점 · CGV 골든에그 97% (메가박스 실시간 예매율·찜 수 직접 확인 필요)',
+        naverRating: '네이버 실관람객 평점 9.9점 (10점 만점)',
+        reviews: [
+          '디즈니 특유의 화려한 색감과 마법 세계 비주얼, 유쾌하고 힙한 음악이 연말 분위기와 잘 어울린다는 호평',
+          '엄마와 딸의 따뜻한 성장 서사로 가족 단위 관객과 전 연령층의 만족도가 매우 높음',
+          '일부 평론에서는 기존 디즈니 작품과 유사한 스토리 전개가 다소 평이하다는 평가도 존재'
+        ],
+        synopsis: '학교에서도 남들과 조금 다른 특별한 아이로 불리는 소녀 ‘빌리’. 우연히 마법 제어 팔찌가 풀리며 숨겨진 마력이 깨어나고, 엄마 ‘앨리스’와 함께 신비로운 마녀들의 세계 ‘헥스’로 들어가며 가족의 사랑과 성장을 그려내는 디즈니 판타지 모험 애니메이션.',
+        audienceFit: '전 연령 · 아동/청소년/가족 동반 이용자 포함 시 유일한 전체관람가이자 1순위 추천작',
+        megaboxSearchUrl: 'https://www.megabox.co.kr/movie',
+        naverSearchUrl: 'https://search.naver.com/search.naver?query=영화+헥스+마녀왕국'
+      },
+      {
+        id: 'nuremberg',
+        rank: 2,
+        title: '뉘른베르크',
+        engTitle: 'Nuremberg',
+        status: 'released',
+        statusLabel: '12/2 오늘 개봉 (메가박스 단독)',
+        statusBadgeClass: 'bg-indigo-700 text-white',
+        releaseDate: '2026.12.02 개봉',
+        ageRating: '15세 이상 관람가',
+        ageClass: 'bg-amber-100 text-amber-800 border-amber-200',
+        ageOrder: 2,
+        runtime: 148,
+        runtimeText: '148분',
+        genre: '역사 · 드라마 · 법정 스릴러',
+        director: '제임스 밴더빌트',
+        cast: '러셀 크로, 라미 말렉, 마이클 섀넌',
+        posterUrl: 'https://ojsfile.ohmynews.com/STD_IMG_FILE/2026/1127/IE003704431_STD.jpg',
+        posterGradient: 'from-stone-700 to-stone-900',
+        megaboxInfo: '메가박스 단독 개봉작 (원작 도서 굿즈 패키지 및 포스터 이벤트 진행 / 오늘 개봉으로 실시간 예매율·찜 수 직접 확인 필요)',
+        naverRating: '오늘(12/2) 개봉 (해외 관객 95% · IMDb 7.3~7.4점 · 키노라이츠 100%)',
+        reviews: [
+          '사전 시사회 관객 평: “러셀 크로의 압도적인 카리스마와 묵직한 OST가 돋보이며, 긴 러닝타임에도 지루하지 않다”',
+          '화려한 법정 공방보다 전범 괴링과 정신과 의사의 팽팽한 심리 대결에 집중한 묵직한 수작이라는 평가',
+          '148분(약 2시간 28분)의 긴 상영 시간과 무거운 역사적 주제는 단체 행사 성격에 따라 고려 필요'
+        ],
+        synopsis: '제2차 세계대전 직후 뉘른베르크 국제군사재판을 앞두고, 나치 전범 헤르만 괴링(러셀 크로)의 정신 감정을 맡게 된 미군 정신과 의사 더글러스 켈리(라미 말렉)가 재판이 열리기까지 벌이는 숨 막히는 심리전을 그린 논픽션 원작 역사 법정 스릴러.',
+        audienceFit: '성인 임직원 · 묵직한 역사/법정 드라마 선호 그룹 (메가박스 단독 개봉작 프리미엄, 단 148분 일정 고려)',
+        megaboxSearchUrl: 'https://www.megabox.co.kr/movie',
+        naverSearchUrl: 'https://search.naver.com/search.naver?query=영화+뉘른베르크'
+      }
+    ];
+
+    let currentFilter = 'all';
+    let currentSort = 'default';
+    let selectedMovieId = null;
+
+    function getFilteredAndSorted() {
+      let list = movies.filter(m => {
+        if (currentFilter === 'all-ages') return m.ageOrder === 1;
+        if (currentFilter === 'age-15') return m.ageOrder === 2;
+        return true;
+      });
+
+      if (currentSort === 'runtime') {
+        list.sort((a, b) => a.runtime - b.runtime);
+      } else if (currentSort === 'rating') {
+        list.sort((a, b) => a.ageOrder - b.ageOrder || a.rank - b.rank);
+      } else {
+        list.sort((a, b) => a.rank - b.rank);
+      }
+      return list;
+    }
+
+    function renderSummaryCards() {
+      const grid = document.getElementById('summaryCardGrid');
+      if (!grid) return;
+      const sorted = [...movies].sort((a, b) => a.rank - b.rank);
+      grid.innerHTML = sorted.map(m => {
+        const shortScore = m.id === 'heavy-snow'
+          ? '네이버 9.2 · 메가박스 8.2'
+          : m.id === 'hexed'
+          ? '네이버 9.9 · 에그 97%'
+          : m.id === 'nuremberg'
+          ? '메가박스 단독 · 해외 95%'
+          : m.id === 'jane-austen'
+          ? '토론토영화제 초청작'
+          : '언론시사회 호평';
+        return `
+          <a href="#card-${m.id}" class="group bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm card-hover flex flex-col justify-between">
+            <div>
+              <div class="relative aspect-[2/3] bg-gradient-to-br ${m.posterGradient} overflow-hidden">
+                <img
+                  src="${m.posterUrl}"
+                  alt="${m.title} 포스터"
+                  referrerpolicy="no-referrer"
+                  class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                />
+                <div class="poster-fallback absolute inset-0 flex-col items-center justify-center p-3 text-center text-white">
+                  <span class="text-[11px] uppercase tracking-wider opacity-75 mb-1">${m.engTitle}</span>
+                  <span class="text-base font-extrabold leading-tight">${m.title}</span>
+                </div>
+                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg text-xs font-extrabold bg-gray-900/85 text-white backdrop-blur-sm">
+                  ${m.rank}위
+                </span>
+                <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${m.ageClass}">
+                  ${m.ageRating === '전체관람가' ? '전체' : '15세+'}
+                </span>
+              </div>
+              <div class="p-3.5 space-y-1.5">
+                <h3 class="font-extrabold text-sm sm:text-base text-gray-900 leading-snug group-hover:text-[#503396] transition-colors">
+                  ${m.title}
+                </h3>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-gray-500 font-medium">
+                  <span class="${m.status === 'released' ? 'text-[#503396] font-semibold' : 'text-gray-600'}">${m.releaseDate}</span>
+                  <span>·</span>
+                  <span>${m.runtimeText}</span>
+                </div>
+                <div class="text-xs font-semibold text-emerald-700 bg-emerald-50/80 rounded-md px-2 py-1">
+                  ${shortScore}
+                </div>
+              </div>
+            </div>
+            <div class="px-3.5 pb-3 pt-1 border-t border-gray-100 text-[11px] text-gray-600 leading-snug">
+              ${m.genre}
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    function renderCards() {
+      const container = document.getElementById('movieCardsContainer');
+      const list = getFilteredAndSorted();
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-gray-200 p-10 text-center text-gray-500">
+            선택한 조건에 해당하는 후보 영화가 없습니다.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(m => {
+        const isSelected = selectedMovieId === m.id;
+        return `
+          <article id="card-${m.id}" class="scroll-mt-24 bg-white rounded-2xl border ${isSelected ? 'border-[#503396] ring-2 ring-[#503396]/20' : 'border-gray-200'} p-5 sm:p-6 shadow-sm card-hover">
+            <div class="flex flex-col md:flex-row gap-6">
+              <div class="w-full md:w-48 lg:w-52 shrink-0">
+                <div class="relative aspect-[2/3] rounded-xl overflow-hidden bg-gradient-to-br ${m.posterGradient} shadow-sm border border-gray-200">
+                  <img
+                    src="${m.posterUrl}"
+                    alt="${m.title} 공식 포스터"
+                    referrerpolicy="no-referrer"
+                    class="w-full h-full object-cover"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                  />
+                  <div class="poster-fallback absolute inset-0 flex-col items-center justify-center p-4 text-center text-white">
+                    <span class="text-xs uppercase tracking-widest opacity-75 mb-1">${m.engTitle}</span>
+                    <span class="text-xl font-extrabold leading-tight">${m.title}</span>
+                    <span class="mt-3 px-2.5 py-0.5 rounded-full bg-white/20 text-xs">${m.releaseDate}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex-1 flex flex-col justify-between space-y-4">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${m.statusBadgeClass}">
+                      ${m.statusLabel}
+                    </span>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${m.ageClass}">
+                      ${m.ageRating}
+                    </span>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                      ${m.runtimeText} · ${m.genre}
+                    </span>
+                  </div>
+
+                  <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-3">
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-gray-900">
+                      ${m.title}
+                      <span class="text-sm font-medium text-gray-400 ml-1">${m.engTitle}</span>
+                    </h3>
+                    <span class="text-xs sm:text-sm text-gray-500 font-medium">${m.releaseDate}</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-gray-600 mb-4">
+                    <strong class="text-gray-800">감독</strong> ${m.director} &nbsp;|&nbsp; <strong class="text-gray-800">출연/제작</strong> ${m.cast}
+                  </p>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                    <div class="rounded-xl bg-purple-50/70 border border-purple-100 p-3">
+                      <div class="text-xs font-bold text-[#503396] mb-1">메가박스 · 박스오피스 현황</div>
+                      <p class="text-xs sm:text-sm text-gray-700 leading-snug">${m.megaboxInfo}</p>
+                    </div>
+                    <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 p-3">
+                      <div class="text-xs font-bold text-emerald-800 mb-1">네이버 평점 · 사전 평가</div>
+                      <p class="text-xs sm:text-sm text-gray-700 leading-snug">${m.naverRating}</p>
+                    </div>
+                  </div>
+
+                  <div class="mb-4">
+                    <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">줄거리</h4>
+                    <p class="text-sm text-gray-700 leading-relaxed">${m.synopsis}</p>
+                  </div>
+
+                  <div class="mb-4">
+                    <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
+                      ${m.status === 'released' ? '주요 관람평 및 반응' : '언론·영화제 기대평'}
+                    </h4>
+                    <ul class="space-y-1 text-sm text-gray-700">
+                      ${m.reviews.map(r => `<li class="flex items-start gap-2"><span class="text-[#503396] font-bold">·</span><span>${r}</span></li>`).join('')}
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div class="text-xs sm:text-sm text-gray-700 bg-gray-50 px-3 py-2 rounded-lg border border-gray-200">
+                    <strong class="text-gray-900">대관 추천 대상:</strong> ${m.audienceFit}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 shrink-0 no-print">
+                    <a href="${m.megaboxSearchUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-gray-300 text-gray-700 hover:bg-gray-50 transition">
+                      메가박스 확인
+                    </a>
+                    <a href="${m.naverSearchUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-gray-300 text-gray-700 hover:bg-gray-50 transition">
+                      네이버 검색
+                    </a>
+                    <button
+                      type="button"
+                      data-select-id="${m.id}"
+                      class="select-pick-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${isSelected ? 'bg-[#503396] text-white' : 'bg-purple-50 text-[#503396] hover:bg-purple-100'}"
+                    >
+                      ${isSelected ? '선택됨 ✓' : '대관 후보로 선택'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.select-pick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-select-id');
+          selectedMovieId = selectedMovieId === id ? null : id;
+          renderCards();
+        });
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2200);
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          const active = b.getAttribute('data-filter') === currentFilter;
+          b.className = active
+            ? 'filter-btn px-3.5 py-1.5 rounded-full text-sm font-semibold bg-[#503396] text-white transition'
+            : 'filter-btn px-3.5 py-1.5 rounded-full text-sm font-semibold bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 transition';
+        });
+        renderCards();
+      });
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+      currentSort = e.target.value;
+      renderCards();
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('copySummaryBtn').addEventListener('click', () => {
+      const m = selectedMovieId ? movies.find(item => item.id === selectedMovieId) : null;
+      const text = m
+        ? `[12월 15일 메가박스 대관 후보 선택]\n- 선택 영화: ${m.title} (${m.ageRating}, ${m.runtimeText}, ${m.releaseDate})\n- 특징: ${m.audienceFit}`
+        : `[12월 15일 메가박스 대관 후보 3편]\n1. 폭설 (15세, 89분, 상영중)\n2. 뉘른베르크 (15세, 148분, 12/2 개봉)\n3. 헥스 : 마녀왕국 (전체, 109분, 상영중)`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('선택 요약이 클립보드에 복사되었습니다.'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('선택 요약이 클립보드에 복사되었습니다.');
+      }
+    });
+
+    renderSummaryCards();
+    renderCards();
+  </script>
+</body>
+</html>
